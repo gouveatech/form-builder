@@ -63,5 +63,12 @@ echo $out;
 if ($code !== 0) {
     fbFail('minimal installation smoke test failed');
 }
+// The quick start runs from the installed package (its autoloader lookup finds the consumer's vendor/).
+[$code, $out] = fbRun([PHP_BINARY, $app . '/vendor/gouveatech/form-builder/examples/quickstart.php'], $app);
+if ($code !== 0 || !str_contains($out, 'valid submission: Valid')) {
+    fbFail('examples/quickstart.php failed from vendor/', $out);
+}
+echo "ok  examples/quickstart.php from vendor/\n";
+
 fbRemoveTree($work);
 echo "minimal check passed\n";

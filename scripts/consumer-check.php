@@ -70,6 +70,13 @@ if ($code !== 0) {
     fbFail('smoke test failed against the installed package');
 }
 
+// The quick start runs from the installed package (its autoloader lookup finds the consumer's vendor/).
+[$code, $out] = fbRun([PHP_BINARY, $app . '/vendor/gouveatech/form-builder/examples/quickstart.php'], $app);
+if ($code !== 0 || !str_contains($out, 'valid submission: Valid')) {
+    fbFail('examples/quickstart.php failed from vendor/', $out);
+}
+echo "ok  examples/quickstart.php from vendor/\n";
+
 // Serve the catalogue from vendor/.
 $listener = @stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
 if (!is_resource($listener)) {
