@@ -1,0 +1,131 @@
+/*
+ * GouveaTech Form Builder
+ * Copyright (c) 2026 Angelo Gouvêa
+ * SPDX-License-Identifier: MIT
+ *
+ * Form layout on top of the GouveaTech Design System and gouveatech/ui. Only design tokens are used: no
+ * colour, size or font literal of its own, so themes (light, dark, auto, tenant) apply unchanged.
+ * Load after gouveatech-design-system.css and gouveatech-ui.css.
+ */
+@layer gt-base, gt-components, gt-ui, gt-fb;
+
+@layer gt-fb {
+  .gt-fb {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gt-space-4);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .gt-fb :is(label, legend, .gt-field__hint, .gt-ui-field-error, .gt-fb-summary, .gt-fb-title, .gt-fb-description) {
+    overflow-wrap: anywhere;
+  }
+
+  .gt-fb :is(input, select, textarea) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .gt-fb-header { display: flex; flex-direction: column; gap: var(--gt-space-1); }
+  .gt-fb-title { margin: 0; font-size: var(--gt-font-size-xl); line-height: var(--gt-line-height-tight); }
+  .gt-fb-description { margin: 0; color: var(--gt-color-text-muted); max-inline-size: var(--gt-measure); }
+  .gt-fb-required-legend { margin: 0; }
+
+  /* Error summary ---------------------------------------------------------------------------------- */
+  .gt-fb-summary:focus { outline: var(--gt-focus-ring-width) solid var(--gt-color-focus-ring); outline-offset: var(--gt-focus-ring-offset); }
+  .gt-fb-summary__list { margin: var(--gt-space-1) 0 0; padding-inline-start: var(--gt-space-5); }
+  .gt-fb-summary__list a { color: inherit; text-decoration: underline; text-underline-offset: 0.15em; }
+
+  /* Sections, fieldsets, groups --------------------------------------------------------------------- */
+  .gt-fb-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gt-space-3);
+    padding-block-start: var(--gt-space-3);
+    border-block-start: 1px solid var(--gt-color-border);
+  }
+
+  .gt-fb-section__title { margin: 0; font-size: var(--gt-font-size-lg); line-height: var(--gt-line-height-tight); }
+  .gt-fb-section__description { margin: 0; }
+
+  .gt-fb-fieldset,
+  .gt-fb-repeater,
+  .gt-fb-item {
+    min-inline-size: 0;
+    margin: 0;
+    padding: var(--gt-space-3);
+    border: 1px solid var(--gt-color-border);
+    border-radius: var(--gt-radius-md);
+  }
+
+  .gt-fb-fieldset > .gt-ui-form-grid,
+  .gt-fb-item > .gt-ui-form-grid { margin-block-start: var(--gt-space-2); }
+
+  .gt-fb-group { min-inline-size: 0; }
+  .gt-fb-field { min-inline-size: 0; }
+
+  /* Eleven fixed column gaps would be wider than a deeply nested grid on a narrow screen (repeaters at 320px):
+     never let a gap exceed a twelfth of the grid, so the twelve columns always fit. */
+  .gt-fb .gt-ui-form-grid { column-gap: min(var(--gt-space-3), 100% / 12); }
+  .gt-fb-field[hidden] { display: none; }
+
+  /* Repeaters --------------------------------------------------------------------------------------- */
+  .gt-fb-repeater__items { display: flex; flex-direction: column; gap: var(--gt-space-3); margin-block: var(--gt-space-2); }
+  .gt-fb-item { background: var(--gt-color-surface-sunken); }
+  .gt-fb-item__legend { font-weight: var(--gt-font-weight-semibold); }
+  .gt-fb-item > .gt-fb-repeater__button { margin-block-start: var(--gt-space-3); }
+  .gt-fb-repeater__empty { margin: 0; }
+  .gt-fb-repeater__button:disabled { cursor: not-allowed; }
+
+  /* Controls without a gouveatech/ui component ------------------------------------------------------ */
+  .gt-fb-multiselect { block-size: auto; }
+
+  .gt-fb-switch__state { color: var(--gt-color-text-muted); font-size: var(--gt-font-size-sm); }
+  .gt-fb-switch__on { display: none; }
+  .gt-fb-switch__input:checked ~ .gt-fb-switch__state .gt-fb-switch__on { display: inline; }
+  .gt-fb-switch__input:checked ~ .gt-fb-switch__state .gt-fb-switch__off { display: none; }
+
+  .gt-fb-range__row { display: flex; align-items: center; gap: var(--gt-space-3); min-inline-size: 0; }
+  .gt-fb-range { flex: 1 1 auto; min-inline-size: 0; min-block-size: var(--gt-touch-target); accent-color: var(--gt-color-brand); }
+  .gt-fb-range__value { min-inline-size: 3ch; font-variant-numeric: tabular-nums; text-align: end; }
+
+  .gt-fb-color {
+    inline-size: calc(var(--gt-touch-target) * 1.5);
+    block-size: var(--gt-touch-target);
+    padding: var(--gt-space-half);
+    border: 1px solid var(--gt-color-border-strong);
+    border-radius: var(--gt-radius-sm);
+    background: var(--gt-color-surface);
+  }
+
+  .gt-fb-file { inline-size: 100%; }
+
+  /* Date and time inputs move focus through inner segments and the calendar button, where :focus and
+     :focus-visible stop matching the input: :focus-within keeps the ring visible on every stop. */
+  .gt-fb .gt-input:is([type="date"], [type="time"], [type="datetime-local"]):focus-within {
+    outline: var(--gt-focus-ring-width) solid currentColor;
+    outline-offset: 0;
+  }
+
+  .gt-fb :is(.gt-fb-range, .gt-fb-color, .gt-fb-file):focus-visible {
+    outline: var(--gt-focus-ring-width) solid var(--gt-color-focus-ring);
+    outline-offset: var(--gt-focus-ring-offset);
+  }
+
+  .gt-fb-counter { margin: 0; }
+
+  /* Actions ----------------------------------------------------------------------------------------- */
+  .gt-fb-actions { padding-block-start: var(--gt-space-2); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gt-fb, .gt-fb * { scroll-behavior: auto; transition: none; animation: none; }
+  }
+
+  @media (forced-colors: active) {
+    .gt-fb-fieldset, .gt-fb-repeater, .gt-fb-item, .gt-fb-section, .gt-fb-color { border-color: CanvasText; }
+    .gt-fb-summary { border: 2px solid CanvasText; }
+    .gt-fb-summary:focus, .gt-fb :is(.gt-fb-range, .gt-fb-color, .gt-fb-file):focus-visible,
+  .gt-fb .gt-input:is([type="date"], [type="time"], [type="datetime-local"]):focus-within { outline-color: Highlight; }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "name": "gouveatech/form-builder",
+  "description": "Declarative, server-validated, accessible PHP forms on the GouveaTech UI components, with CSRF, upload checks and strict-CSP progressive enhancement.",
+  "type": "library",
+  "license": "MIT",
+  "keywords": ["forms", "form-builder", "validation", "csrf", "accessibility", "server-side-rendering", "csp", "brazil"],
+  "homepage": "https://github.com/gouveatech/form-builder",
+  "authors": [
+    { "name": "Angelo Gouvea", "homepage": "https://github.com/gouveatech" }
+  ],
+  "support": {
+    "issues": "https://github.com/gouveatech/form-builder/issues",
+    "source": "https://github.com/gouveatech/form-builder",
+    "security": "https://github.com/gouveatech/form-builder/security/policy"
+  },
+  "require": {
+    "php": ">=8.1 <8.6",
+    "gouveatech/security": "^0.1.0",
+    "gouveatech/ui": "^0.1.1",
+    "gouveatech/validator": "^0.1.0"
+  },
+  "require-dev": {
+    "ext-dom": "*",
+    "ext-json": "*",
+    "gouveatech/assets": "^0.1.0",
+    "gouveatech/brazilian-data": "^0.2.0",
+    "gouveatech/i18n": "^0.1.0",
+    "gouveatech/money": "^0.1.0",
+    "nyholm/psr7": "^1.8",
+    "phpstan/phpstan": "^2.1",
+    "phpunit/phpunit": "^10.5.62 || ^11.5.50 || ^12.5.22",
+    "psr/http-message": "^2.0"
+  },
+  "suggest": {
+    "gouveatech/assets": "Publish the form stylesheet and ES modules with hashed names (GouveaTech\\FormBuilder\\Integration\\Assets).",
+    "gouveatech/brazilian-data": "CPF, CNPJ, CEP and Brazilian telephone fields (Field::cpf(), cnpj(), cep(), brazilianPhone()).",
+    "gouveatech/i18n": "Translate labels, help texts and messages (GouveaTech\\FormBuilder\\Integration\\I18n).",
+    "gouveatech/money": "Read money fields as GouveaTech\\Money\\Money objects (ValidatedData::money()).",
+    "psr/http-message": "Read PSR-7 server requests and uploaded files (Input::fromServerRequest())."
+  },
+  "autoload": {
+    "psr-4": { "GouveaTech\\FormBuilder\\": "src/" }
+  },
+  "autoload-dev": {
+    "psr-4": { "GouveaTech\\FormBuilder\\Tests\\": "tests/", "GouveaTech\\FormBuilder\\Examples\\": "examples/" }
+  },
+  "scripts": {
+    "validate-metadata": "composer validate --strict",
+    "lint": "php scripts/lint.php",
+    "test": "phpunit --configuration phpunit.xml.dist --fail-on-skipped",
+    "analyse": "phpstan analyse --no-progress --memory-limit=1G",
+    "security-audit": "composer audit --locked",
+    "browser": "php scripts/browser-check.php",
+    "consumer": "php scripts/consumer-check.php",
+    "minimal": "php scripts/minimal-check.php",
+    "check": ["@validate-metadata", "@lint", "@test", "@analyse", "@security-audit"]
+  },
+  "config": {
+    "sort-packages": true,
+    "allow-plugins": {},
+    "platform-check": true,
+    "platform": { "php": "8.1.0" }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}
