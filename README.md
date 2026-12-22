@@ -11,7 +11,7 @@ returns only the fields you declared, already normalized and typed.
 - No Node.js, npm, React, Vue or Tailwind. Optional ES modules, compatible with a strict CSP.
 - Works without JavaScript: the server re-evaluates every rule and condition.
 
-Status: **stable v0.1.0 prepared for GitHub release**. Packagist registration is pending. After the owner registers the package, install it with:
+Version: **v0.1.0**. Packagist registration is pending. After the owner registers the package, install it with:
 
 ## Installation
 

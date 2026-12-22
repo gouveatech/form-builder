@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/v0.1.0
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the immutable tag and approved package contents
+        env:
+          APPROVED_SHA: e40cb0703f21a8ace927e252f82bda3680b189e5
+          EXPECTED_RELEASE_SHA: c9b90a7c702f19136037cbb941fca31944bd1074
+        run: |
+          set -euo pipefail
+          test "$(git cat-file -t refs/tags/v0.1.0)" = tag
+          tag_commit="$(git rev-parse 'refs/tags/v0.1.0^{commit}')"
+          test "$tag_commit" = "$EXPECTED_RELEASE_SHA"
+          test "$(git rev-parse HEAD)" = "$tag_commit"
+          git diff --exit-code "$APPROVED_SHA" "$tag_commit" -- composer.json src resources examples
+      - name: Publish GitHub Release with the repository token
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v0.1.0 >/dev/null 2>&1; then
+            echo 'The v0.1.0 release already exists; leaving it unchanged.'
+          else
+            gh release create v0.1.0 --verify-tag --title 'gouveatech/form-builder v0.1.0' --notes-file docs/RELEASE-NOTES-v0.1.0.md
+          fi
