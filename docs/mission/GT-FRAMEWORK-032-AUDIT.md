@@ -1,10 +1,10 @@
 # GT-FRAMEWORK-032-AUDIT — Form Builder 0.1.1
 
-**Data:** 22/12/2026  
-**Agente:** Capivara (Codex)  
-**Repositório:** `gouveatech/form-builder`  
-**Base funcional auditada:** `bc998bb`  
-**SHA funcional corrigido:** `090c70afddde9c98d8b911c44f88fd79f2bd969e`
+- **Data:** 22/12/2026
+- **Agente:** Capivara (Codex)
+- **Repositório:** `gouveatech/form-builder`
+- **Base funcional auditada:** `bc998bb`
+- **SHA funcional corrigido:** `090c70afddde9c98d8b911c44f88fd79f2bd969e`
 
 > **Retomada**
 > - **Feito e provado:** contrato público de `rules()` preservado; L2 funciona pela API aditiva `validatorRules()`; testes, consumidores, matriz CI e navegador aprovados.
@@ -79,4 +79,3 @@ O helper atual da I1 usa reflexão para chamar `rules()` com os objetos opacos. 
 - CI: [run 51188406325](https://github.com/gouveatech/form-builder/actions/runs/51188406325).
 - Commit funcional: `090c70afddde9c98d8b911c44f88fd79f2bd969e` (`fix(form-builder): preserve field rule override compatibility`).
 - Não foi criada tag, release nem publicação Packagist nesta missão.
-
