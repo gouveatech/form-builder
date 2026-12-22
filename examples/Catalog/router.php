@@ -54,7 +54,7 @@ if (!class_exists(\GouveaTech\BrazilianData\Cpf::class) || !class_exists(\Gouvea
 require_once dirname(__DIR__) . '/ExampleForms.php';
 require_once __DIR__ . '/CatalogApp.php';
 
-session_start([
+$started = session_start([
     'name' => 'gtfbcatalog',
     // Host-only cookie: never inherit a cookie_domain from php.ini (it would not match 127.0.0.1).
     'cookie_domain' => '',
@@ -64,6 +64,13 @@ session_start([
     'use_strict_mode' => true,
     'use_only_cookies' => true,
 ]);
+if (!$started || session_status() !== PHP_SESSION_ACTIVE) {
+    // The CSRF store needs a session: say why instead of failing later with a fatal error.
+    http_response_code(500);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo "The PHP session could not be started. Check session.save_path (it must exist and be writable).\n";
+    exit;
+}
 
 $app = new CatalogApp(new CsrfProtector(new NativeSessionCsrfTokenStore()));
 $uri = $_SERVER['REQUEST_URI'] ?? '/';

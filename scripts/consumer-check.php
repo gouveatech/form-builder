@@ -88,8 +88,10 @@ fclose($listener);
 $sessions = $work . '/sessions';
 mkdir($sessions, 0700);
 $log = $work . '/server.log';
+// Quoted: in an unquoted INI value ~ is an operator, and Windows short paths contain it (RUNNER~1).
+$sessionPath = 'session.save_path="' . $sessions . '"';
 $server = proc_open(
-    [PHP_BINARY, '-d', 'session.save_path=' . $sessions, '-d', 'display_errors=1', '-S', '127.0.0.1:' . $port, $installed . '/examples/Catalog/router.php'],
+    [PHP_BINARY, '-d', $sessionPath, '-d', 'display_errors=1', '-S', '127.0.0.1:' . $port, $installed . '/examples/Catalog/router.php'],
     [0 => ['pipe', 'r'], 1 => ['file', $log, 'a'], 2 => ['file', $log, 'a']],
     $pipes,
     $app,

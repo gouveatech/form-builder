@@ -86,8 +86,10 @@ if (!is_dir($sessions) && !mkdir($sessions, 0700, true) && !is_dir($sessions)) {
     exit(2);
 }
 $null = PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null';
+// Quoted: in an unquoted INI value ~ is an operator, and Windows short paths contain it (RUNNER~1).
+$sessionPath = 'session.save_path="' . $sessions . '"';
 $server = proc_open(
-    [PHP_BINARY, '-d', 'session.save_path=' . $sessions, '-S', '127.0.0.1:' . $port, $root . '/examples/Catalog/router.php'],
+    [PHP_BINARY, '-d', $sessionPath, '-S', '127.0.0.1:' . $port, $root . '/examples/Catalog/router.php'],
     [0 => ['file', $null, 'r'], 1 => ['file', $null, 'w'], 2 => ['file', $output . DIRECTORY_SEPARATOR . 'php-server.log', 'w']],
     $pipes,
     $root,
