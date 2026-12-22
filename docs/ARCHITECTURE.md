@@ -91,4 +91,7 @@ run under `script-src 'self'`.
 `FieldInterface` (custom fields), `FieldRendererInterface` + `FieldRendererRegistry` (custom markup),
 `TextResolverInterface` (translations), `FieldAccessInterface` (authorization per field),
 `FieldTypeRegistry` (types available to configuration), `FileType::custom()` (upload signatures),
-`Form::validateWith()` (cross-field rules) and gouveatech/validator `Rule` objects in `rules()`.
+`Form::validateWith()` (cross-field rules) and, in `rules()` / `Form::rule()`, every rule the Validator produces:
+rule strings, `Rule` objects, `Rules::callback()` and the opaque values of `Rules::regex/in/notIn/dateFormat`.
+Those opaque values are recognised through the Validator's public API (a one-field `Schema::make()` at definition
+time), never through its internal classes; any other object is an `InvalidDefinitionException`.

@@ -8,7 +8,9 @@ use GouveaTech\FormBuilder\Exception\InvalidDefinitionException;
 use GouveaTech\FormBuilder\Text\Text;
 use GouveaTech\Ui\Exception\UiException;
 use GouveaTech\Ui\Html\Attributes;
+use GouveaTech\Validator\Exception\InvalidSchemaException;
 use GouveaTech\Validator\Rule;
+use GouveaTech\Validator\Schema;
 
 /**
  * Options shared by every field. Immutable: each with*() returns a copy, so one field definition can be reused
@@ -33,7 +35,7 @@ final class FieldOptions
     private array $attributes = [];
     /** @var array<string, Text> */
     private array $messages = [];
-    /** @var list<string|Rule> */
+    /** @var list<string|Rule|object> */
     private array $rules = [];
     private int $span = 12;
     private ?Condition $condition = null;
@@ -111,7 +113,7 @@ final class FieldOptions
         return $this->messages;
     }
 
-    /** @return list<string|Rule> */
+    /** @return list<string|Rule|object> */
     public function rules(): array
     {
         return $this->rules;
@@ -267,8 +269,9 @@ final class FieldOptions
     }
 
     /**
-     * Extra gouveatech/validator rules applied to the normalized value, as rule strings ("max:120") or Rule
-     * objects. Presence rules are declared with withRequired().
+     * Extra gouveatech/validator rules applied to the normalized value: rule strings ("max:120"), Rule objects and
+     * the opaque values of GouveaTech\Validator\Rules (in, notIn, regex, dateFormat). Presence rules are declared
+     * with withRequired().
      *
      * @param array<mixed> $rules
      */
@@ -289,8 +292,8 @@ final class FieldOptions
                 $all[] = $rule;
                 continue;
             }
-            if (!$rule instanceof Rule) {
-                throw new InvalidDefinitionException('Rules must be rule strings or GouveaTech\\Validator\\Rule objects.');
+            if (!$rule instanceof Rule && !self::isValidatorRuleValue($rule)) {
+                throw new InvalidDefinitionException('Rules must be rule strings, GouveaTech\\Validator\\Rule objects or values from GouveaTech\\Validator\\Rules.');
             }
             $all[] = $rule;
         }
@@ -301,6 +304,27 @@ final class FieldOptions
         $copy->rules = $all;
 
         return $copy;
+    }
+
+    /**
+     * Rules::in(), notIn(), regex() and dateFormat() return opaque objects (the Validator types them as "object").
+     * They are recognised through the Validator's public contract, by compiling a one-field schema with the value,
+     * so no internal class of the Validator is referenced and any other object is refused at definition time.
+     *
+     * @phpstan-assert-if-true object $rule
+     */
+    private static function isValidatorRuleValue(mixed $rule): bool
+    {
+        if (!is_object($rule)) {
+            return false;
+        }
+        try {
+            Schema::make(['value' => [$rule]]);
+        } catch (InvalidSchemaException) {
+            return false;
+        }
+
+        return true;
     }
 
     public function withSpan(int $span): self

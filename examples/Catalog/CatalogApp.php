@@ -427,7 +427,7 @@ final class CatalogApp
             . '<h1>' . htmlspecialchars($title, ENT_QUOTES | ENT_HTML5) . '</h1>'
             . '<p>Demonstração com dados exclusivamente fictícios. Nada é gravado.</p>'
             . $main
-            . '</main><footer class="gt-footer"><div class="gt-container">GouveaTech Form Builder 0.1.0 · MIT</div></footer></body></html>';
+            . '</main><footer class="gt-footer"><div class="gt-container">GouveaTech Form Builder 0.1.1 · MIT</div></footer></body></html>';
     }
 
     /** @return array{status: int, headers: array<string, string>, body: string}|null */

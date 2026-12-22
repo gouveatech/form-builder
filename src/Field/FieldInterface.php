@@ -36,7 +36,7 @@ interface FieldInterface extends ElementInterface
     /**
      * gouveatech/validator rules applied to the normalized value; the processor adds "required" or "optional".
      *
-     * @return list<string|Rule>
+     * @return list<string|Rule|object>
      */
     public function validationRules(): array;
 

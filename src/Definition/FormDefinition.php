@@ -40,7 +40,7 @@ final class FormDefinition
     /**
      * @param list<ElementInterface> $elements
      * @param list<Action> $actions
-     * @param array<string, list<string|Rule>> $rules
+     * @param array<string, list<string|Rule|object>> $rules
      * @param list<Closure> $validators
      *
      * @internal use Form::build()

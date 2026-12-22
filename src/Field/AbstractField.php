@@ -43,7 +43,7 @@ abstract class AbstractField implements FieldInterface
         return InputShape::Scalar;
     }
 
-    /** @return list<string|Rule> */
+    /** @return list<string|Rule|object> */
     public function validationRules(): array
     {
         return [...$this->baseRules(), ...$this->options->rules()];
@@ -138,7 +138,14 @@ abstract class AbstractField implements FieldInterface
         return $this->withOptions($this->options->withMessage($code, Text::from($message)));
     }
 
-    public function rules(string|Rule ...$rules): static
+    /**
+     * gouveatech/validator rules for the normalized value: rule strings ("max:120"), Rule objects and the values
+     * of GouveaTech\Validator\Rules (Rules::regex(), Rules::in(), Rules::notIn(), Rules::dateFormat(),
+     * Rules::callback()). Presence is declared with required(). Any other object is refused.
+     *
+     * @param string|Rule|object ...$rules
+     */
+    public function rules(string|object ...$rules): static
     {
         return $this->withOptions($this->options->withRules(array_values($rules)));
     }
@@ -158,7 +165,7 @@ abstract class AbstractField implements FieldInterface
         return $this->withOptions($this->options->withCondition($condition));
     }
 
-    /** @return list<string|Rule> */
+    /** @return list<string|Rule|object> */
     protected function baseRules(): array
     {
         return [];

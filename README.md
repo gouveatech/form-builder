@@ -11,7 +11,8 @@ returns only the fields you declared, already normalized and typed.
 - No Node.js, npm, React, Vue or Tailwind. Optional ES modules, compatible with a strict CSP.
 - Works without JavaScript: the server re-evaluates every rule and condition.
 
-Version: **v0.1.0**. Packagist registration is pending. After the owner registers the package, install it with:
+Published on [Packagist](https://packagist.org/packages/gouveatech/form-builder) (stable **v0.1.0**; candidate
+**v0.1.1** on `main`, see the [changelog](CHANGELOG.md)).
 
 ## Installation
 
@@ -88,6 +89,20 @@ Serve the stylesheets in this order: `UiResources::foundation()`, `UiResources::
 | Access | `Security\FieldAccessInterface`, `FieldAccess` | Which fields a user may see and change (server-enforced). |
 | Configuration | `Config\FormConfig`, `FieldTypeRegistry` | The same forms from plain arrays (JSON, YAML, database). |
 
+### The grid inside flex rows
+
+`gt-ui-form-grid` and its fields are size containers (`container-type: inline-size`) so that the columns follow
+the width of the form, not the viewport. A size container has no intrinsic width: placed as an item of a flex
+row (for example a compact form in a header toolbar), it shrinks to zero and its fields overflow. Give the grid
+an explicit size in that case, and keep it from growing past the row:
+
+```css
+.toolbar form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; max-width: 100%; }
+.toolbar form > .gt-ui-form-grid { flex: 0 0 auto; inline-size: 12rem; max-inline-size: 100%; }
+```
+
+A form in normal block flow (page, card, dialog) needs nothing: the grid takes the available width.
+
 ## Fields
 
 `Field::text`, `email`, `password`, `telephone`, `url`, `number`, `integer`, `decimal`, `money`, `date`,
@@ -99,6 +114,19 @@ Every field accepts: `label`, `hint`, `placeholder`, `initial`, `required`, `rea
 `sensitive`, `hideLabel`, `autocomplete`, `attributes` (an allowlist: `class`, `title`, `lang`, `dir`,
 `translate`, `hidden`, descriptive `aria-*` and `data-*` except reserved prefixes), `message(code, text)`,
 `rules(...)` (gouveatech/validator rules), `columns(1..12)` and `visibleWhen(Condition)`.
+
+`rules()` and `Form::rule()` take every kind of rule the Validator produces: rule strings (`'max:40'`,
+`'regex:/^[A-Z]+$/'`), `Rule` objects, `Rules::callback()` and the values of `Rules::regex()`, `Rules::in()`,
+`Rules::notIn()` and `Rules::dateFormat()`. Use the `Rules` values when an argument contains `|` or `,`, which a
+rule string cannot express. Any other object is refused when the field is declared. Presence is declared with
+`required()`, never with a rule.
+
+```php
+use GouveaTech\Validator\Rules;
+
+Field::text('sku')->rules('max:20', Rules::regex('/^(AB|CD)-[0-9]{4}$/'))->message('regex', 'Use AB-0000 or CD-0000.');
+Field::hidden('plano')->rules(Rules::in(['basico', 'pro, anual']));
+```
 
 Normalized values:
 

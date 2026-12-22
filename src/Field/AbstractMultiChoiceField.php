@@ -97,7 +97,7 @@ abstract class AbstractMultiChoiceField extends AbstractChoiceField
         return Normalized::value($ordered, $ordered);
     }
 
-    /** @return list<string|Rule> */
+    /** @return list<string|Rule|object> */
     protected function baseRules(): array
     {
         return ['array:list'];

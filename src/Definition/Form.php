@@ -32,7 +32,7 @@ final class Form
     private array $actions = [];
     private ?string $csrfExemption = null;
     private Limits $limits;
-    /** @var array<string, list<string|Rule>> */
+    /** @var array<string, list<string|Rule|object>> */
     private array $rules = [];
     /** @var list<Closure> */
     private array $validators = [];
@@ -149,9 +149,12 @@ final class Form
 
     /**
      * Extra gouveatech/validator rules for a declared field path ("email", "contatos.*.email"), typically rules
-     * that relate fields ("same:email", "different:cpf_titular").
+     * that relate fields ("same:email", "different:cpf_titular"). Accepts rule strings, Rule objects and the values
+     * of GouveaTech\Validator\Rules (in, notIn, regex, dateFormat, callback). Any other object is refused.
+     *
+     * @param string|Rule|object ...$rules
      */
-    public function rule(string $path, string|Rule ...$rules): self
+    public function rule(string $path, string|object ...$rules): self
     {
         if ($rules === []) {
             throw new InvalidDefinitionException('rule() needs at least one rule.');
