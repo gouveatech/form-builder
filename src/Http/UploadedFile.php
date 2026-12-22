@@ -62,7 +62,10 @@ final class UploadedFile
         return new self($error === UPLOAD_ERR_OK ? UPLOAD_ERR_NO_FILE : $error, 0, self::cleanName($clientName), '', null, null);
     }
 
-    /** A PSR-7 uploaded file; its size is measured on the stream, not on the client claim. */
+    /**
+     * A PSR-7 uploaded file; its size is measured on the stream, not on the client claim. A non-seekable stream is
+     * refused because content-type inspection must not consume bytes that the application will later store.
+     */
     public static function fromPsr(UploadedFileInterface $file): self
     {
         $error = $file->getError();
@@ -70,7 +73,11 @@ final class UploadedFile
         if ($error === UPLOAD_ERR_OK) {
             try {
                 $stream = $file->getStream();
-                $size = $stream->getSize() ?? self::measure($stream);
+                if (!$stream->isSeekable()) {
+                    $error = UPLOAD_ERR_CANT_WRITE;
+                } else {
+                    $size = $stream->getSize() ?? self::measure($stream);
+                }
             } catch (\RuntimeException) {
                 $error = UPLOAD_ERR_CANT_WRITE;
             }
@@ -162,13 +169,12 @@ final class UploadedFile
         if ($this->psr !== null) {
             try {
                 $stream = $this->psr->getStream();
-                if ($stream->isSeekable()) {
-                    $stream->rewind();
+                if (!$stream->isSeekable()) {
+                    return '';
                 }
+                $stream->rewind();
                 $data = $stream->read($bytes);
-                if ($stream->isSeekable()) {
-                    $stream->rewind();
-                }
+                $stream->rewind();
 
                 return $data;
             } catch (\RuntimeException) {

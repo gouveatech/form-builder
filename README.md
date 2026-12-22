@@ -151,11 +151,17 @@ What the processor guarantees:
 - readonly, disabled and access-restricted fields are never taken from the request: their value comes from
   `ProcessOptions::withInitialData()`;
 - conditional fields are re-evaluated on the server; a hidden field is neither validated nor returned;
-- duplicate keys and scalar/array mixing are rejected (`Input::fromUrlEncoded()` parses the raw body strictly);
+- duplicate keys and scalar/array mixing are rejected when the raw URL-encoded input is available: `fromGlobals()`
+  reads the raw query and URL-encoded body, and `fromUrlEncoded()` parses supplied raw strings strictly. PHP
+  multipart and already parsed PSR-7 bodies may have collapsed repeated scalar keys; reject duplicates in the
+  request parser before building `Input` if strict detection is required;
 - passwords and fields marked `sensitive()` are never redisplayed;
 - uploads are checked for size, count and content signature plus extension; the browser's MIME type is
   ignored, and nothing is moved or stored;
 - `_method` override is accepted only when it matches the form (PUT, PATCH, DELETE over POST).
+
+CSRF tokens protect against cross-site request forgery; they do not provide one-time submission or replay protection.
+Use application-level idempotency or duplicate-action controls for operations that must not run twice.
 
 ## Structured configuration
 

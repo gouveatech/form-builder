@@ -28,6 +28,8 @@ use GouveaTech\Money\Money;
 use GouveaTech\Ui\Theme\ThemeMode;
 use GouveaTech\Ui\Ui;
 use Nyholm\Psr7\Factory\Psr17Factory;
+use Psr\Http\Message\StreamInterface;
+use Psr\Http\Message\UploadedFileInterface;
 
 final class IntegrationTest extends FormTestCase
 {
@@ -135,6 +137,31 @@ final class IntegrationTest extends FormTestCase
         $text = Form::post('t')->add(Field::text('nome'))->build();
         $result = $this->submit($text, ['nome' => 'A'], ['nome' => $png(), 'extra' => $png()]);
         self::assertSame(['nome' => 'A'], $result->data()->toArray());
+    }
+
+    public function testNonSeekablePsrUploadIsRejectedWithoutConsumingItsStream(): void
+    {
+        $stream = $this->createMock(StreamInterface::class);
+        $stream->method('getSize')->willReturn(strlen(self::PDF));
+        $stream->method('isSeekable')->willReturn(false);
+        $stream->expects(self::never())->method('read');
+
+        $psrFile = $this->createMock(UploadedFileInterface::class);
+        $psrFile->method('getError')->willReturn(UPLOAD_ERR_OK);
+        $psrFile->method('getSize')->willReturn(strlen(self::PDF));
+        $psrFile->method('getClientFilename')->willReturn('contrato.pdf');
+        $psrFile->method('getClientMediaType')->willReturn('application/pdf');
+        $psrFile->method('getStream')->willReturn($stream);
+
+        $form = Form::post('docs')->add(
+            Field::file('contrato', UploadRules::accept(FileType::pdf())->maxBytes(10_000)),
+        )->build();
+        $result = (new FormProcessor($this->csrf))->process(
+            $form,
+            Input::fromArrays('POST', [], ['_fb' => 'docs', '_token' => $this->csrf->issueToken()], ['contrato' => UploadedFile::fromPsr($psrFile)]),
+        );
+
+        self::assertSame('file_upload_error', $result->errors()->first('contrato')?->code);
     }
 
     public function testTooManyUploadsInRequestIsRejected(): void

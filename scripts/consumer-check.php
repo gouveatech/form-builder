@@ -124,6 +124,24 @@ function fbHttp(string $url, ?string $cookie = null, ?array $form = null): array
     return ['status' => $status, 'headers' => $responseHeaders, 'body' => is_string($body) ? $body : ''];
 }
 
+/** @return array{status: int, headers: list<string>, body: string} */
+function fbHttpRaw(string $url, string $cookie, string $body): array
+{
+    $options = [
+        'method' => 'POST',
+        'header' => 'Cookie: ' . $cookie . "\r\nContent-Type: application/x-www-form-urlencoded",
+        'content' => $body,
+        'timeout' => 5.0,
+        'ignore_errors' => true,
+        'follow_location' => 0,
+    ];
+    $responseBody = @file_get_contents($url, false, stream_context_create(['http' => $options]));
+    $responseHeaders = $http_response_header;
+    $status = isset($responseHeaders[0]) && preg_match('/\s([1-5][0-9]{2})\b/', $responseHeaders[0], $m) === 1 ? (int) $m[1] : 0;
+
+    return ['status' => $status, 'headers' => $responseHeaders, 'body' => is_string($responseBody) ? $responseBody : ''];
+}
+
 /** @param array{status: int, headers: list<string>, body: string} $response */
 function fbCookie(array $response): ?string
 {
@@ -178,6 +196,9 @@ try {
     $page = fbHttp($base . '/exemplos/cliente');
     $cookie = fbCookie($page);
     $token = fbToken($page);
+    if ($cookie === null) {
+        fbFail('catalogue did not issue a session cookie', $page['body']);
+    }
     $checks['session cookie is HttpOnly and SameSite=Strict'] = (bool) preg_grep('/^Set-Cookie: gtfbcatalog=.*HttpOnly.*SameSite=Strict/i', $page['headers']);
     $valid = fbHttp($base . '/exemplos/cliente', $cookie, ['_fb' => 'cliente', '_token' => $token, 'nome' => 'Ana Exemplo', 'tipo' => 'pf', 'cpf' => '529.982.247-25', 'email' => 'ana@exemplo.test', 'termos' => '1', 'papel' => 'admin']);
     $checks['valid submission without JavaScript'] = $valid['status'] === 200 && str_contains($valid['body'], '52998224725') && !str_contains($valid['body'], 'papel') && fbClean($valid);
@@ -187,6 +208,8 @@ try {
     $checks['submission without the session is refused (CSRF)'] = $noSession['status'] === 403;
     $polluted = fbHttp($base . '/exemplos/cliente', $cookie, ['_fb' => 'cliente', '_token' => $token, 'nome' => ['a', 'b']]);
     $checks['array in a scalar field is not accepted'] = $polluted['status'] === 422;
+    $duplicate = fbHttpRaw($base . '/exemplos/cliente', $cookie, '_fb=cliente&_token=' . rawurlencode($token) . '&nome=Ana&nome=Outra');
+    $checks['duplicate raw URL-encoded scalar is rejected'] = $duplicate['status'] === 400;
 } finally {
     proc_terminate($server);
     proc_close($server);

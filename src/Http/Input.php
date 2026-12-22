@@ -42,14 +42,42 @@ final class Input
     }
 
     /**
-     * Build from the PHP superglobals. $_FILES is transposed into a tree and every file is checked with
-     * is_uploaded_file(): a path that was not uploaded in this request becomes an upload error.
+     * Build from the PHP superglobals. Raw query and URL-encoded body strings are parsed strictly before PHP's
+     * duplicate-key normalization can hide pollution. Multipart fields come from $_POST because PHP does not
+     * expose that body through php://input while normal upload parsing is enabled; duplicate detection for that
+     * format must happen in an upstream parser. $_FILES is transposed and each SAPI path is checked with
+     * is_uploaded_file().
      */
     public static function fromGlobals(): self
     {
         $method = isset($_SERVER['REQUEST_METHOD']) && is_string($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET';
+        $query = $_GET;
+        $pollutedQuery = false;
+        if (isset($_SERVER['QUERY_STRING']) && is_string($_SERVER['QUERY_STRING'])) {
+            [$query, $pollutedQuery] = self::parseStrict($_SERVER['QUERY_STRING']);
+        }
 
-        return new self(strtoupper($method), $_GET, $_POST, self::transposeSapiFiles($_FILES), false);
+        $body = $_POST;
+        $pollutedBody = false;
+        $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+        if (is_string($contentType)
+            && strtolower(trim(explode(';', $contentType, 2)[0])) === 'application/x-www-form-urlencoded'
+        ) {
+            if (self::exceedsPhpPostLimit($_SERVER['CONTENT_LENGTH'] ?? null)) {
+                $body = [];
+                $pollutedBody = true;
+            } else {
+                $rawBody = file_get_contents('php://input');
+                if (!is_string($rawBody)) {
+                    $body = [];
+                    $pollutedBody = true;
+                } else {
+                    [$body, $pollutedBody] = self::parseStrict($rawBody);
+                }
+            }
+        }
+
+        return new self(strtoupper($method), $query, $body, self::transposeSapiFiles($_FILES), $pollutedQuery || $pollutedBody);
     }
 
     /**
@@ -65,7 +93,11 @@ final class Input
         return new self(strtoupper($method), $query, $parsed, [], $pollutedQuery || $pollutedBody);
     }
 
-    /** Build from a PSR-7 request (psr/http-message, optional). A parsed body that is not an array is ignored. */
+    /**
+     * Build from a PSR-7 request (psr/http-message, optional). A parsed body that is not an array is ignored.
+     * Duplicate scalar keys already collapsed by the PSR-7 parser cannot be recovered here; strict consumers must
+     * reject them in the parser or pass the raw URL-encoded strings to fromUrlEncoded().
+     */
     public static function fromServerRequest(ServerRequestInterface $request): self
     {
         $body = $request->getParsedBody();
@@ -246,5 +278,25 @@ final class Input
         }
 
         return false;
+    }
+
+    private static function exceedsPhpPostLimit(mixed $contentLength): bool
+    {
+        if (!is_string($contentLength) || $contentLength === '' || preg_match('/\A[0-9]+\z/D', $contentLength) !== 1) {
+            return false;
+        }
+        $configured = ini_get('post_max_size');
+        if (!is_string($configured) || preg_match('/\A([0-9]+)\s*([KMG])?\z/iD', trim($configured), $match) !== 1) {
+            return false;
+        }
+        $limit = (int) $match[1];
+        $limit *= match (strtoupper($match[2] ?? '')) {
+            'K' => 1024,
+            'M' => 1024 * 1024,
+            'G' => 1024 * 1024 * 1024,
+            default => 1,
+        };
+
+        return $limit > 0 && (int) $contentLength > $limit;
     }
 }

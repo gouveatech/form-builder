@@ -43,6 +43,10 @@
   (gouveatech/storage), under names you generate, outside the web root, and scan them if your threat model
   requires it. Signature detection identifies a format; it is not malware scanning.
 - **Sessions.** Use secure session cookies (HttpOnly, SameSite, Secure over HTTPS) for the CSRF store.
+- **Parsed request bodies and replay.** PHP multipart and PSR-7 parsed bodies can lose duplicate scalar keys before
+  this package receives them; reject duplicates in the request parser when raw input is no longer available. CSRF
+  tokens are reusable until expiry/invalidation and do not prevent replay; add application-level idempotency for
+  actions that must not run twice.
 - **Content-Security-Policy and HTTPS.** Send a CSP without `unsafe-inline`/`unsafe-eval` and serve over HTTPS.
 - **Post/Redirect/Get.** Redirect after a valid submission to avoid resubmission.
 - **Rate limiting.** Limit submissions of public forms (gouveatech/rate-limiter).

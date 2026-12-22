@@ -20,10 +20,17 @@ Report vulnerabilities privately through GitHub's "Report a vulnerability"
 - **CSRF.** Every form that changes state requires a valid token from gouveatech/security. A form can be
   exempted only with an explicit written reason, and a processor without a protector refuses protected
   forms with an exception.
-- **Strict input.** Duplicate keys, scalar/array mixing, unknown actions, method override mismatches and
-  input above the configured limits are rejected before any field is read.
+- **Strict input.** Duplicate keys and scalar/array mixing are rejected when raw URL-encoded input is available;
+  `Input::fromGlobals()` reads the raw query and URL-encoded body. PHP or PSR-7 parsed multipart bodies can lose
+  duplicate-key information before this library receives them; PSR-7 parsed URL-encoded bodies can also lose it.
+  Consumers must reject duplicates in an upstream parser whenever the request has already been parsed. Unknown
+  actions, method override mismatches and input above the
+  configured limits are rejected before any field is read.
+- **Replay.** CSRF tokens are reusable until the configured Security token store expires or invalidates them. They
+  do not make an operation idempotent; consumers must protect actions that cannot safely run twice.
 - **Uploads.** Size, count, content signature and extension are checked; the browser's media type is
-  ignored. Files are never moved, renamed into place, stored or executed by this package.
+  ignored. Non-seekable PSR-7 upload streams are rejected without being consumed. Files are never moved, renamed
+  into place, stored or executed by this package.
 - **No secrets redisplayed.** Passwords and fields marked `sensitive()` are never sent back to the browser.
 - **Escaping.** Every label, value, option, hint and message is escaped by gouveatech/ui. Application
   attributes go through an allowlist; event handlers, `style`, `formaction` and attributes that change a
