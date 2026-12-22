@@ -33,6 +33,11 @@ function fbRun(array $command, string $cwd): array
 function fbFail(string $message, string $output = ''): never
 {
     fwrite(STDERR, 'FAIL ' . $message . "\n" . $output . "\n");
+    if (getenv('GITHUB_ACTIONS') === 'true') {
+        // Annotations are readable without signing in, unlike job logs.
+        $detail = $message . "\n" . substr($output, -4000);
+        echo '::error title=Form Builder check::' . strtr($detail, ['%' => '%25', "\r" => '%0D', "\n" => '%0A']), "\n";
+    }
     exit(1);
 }
 

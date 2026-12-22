@@ -189,6 +189,11 @@ try {
     proc_terminate($server);
     proc_close($server);
 }
+foreach ($checks as $check => $passed) {
+    if (!$passed) {
+        fbFail('installed catalogue: ' . $check, (string) @file_get_contents($log));
+    }
+}
 fbReport($checks);
 fbRemoveTree($work);
 echo "consumer check passed\n";
