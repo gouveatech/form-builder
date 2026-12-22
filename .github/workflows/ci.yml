@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v0.1.0']
   pull_request:
   workflow_dispatch:
 
@@ -112,3 +113,28 @@ jobs:
         run: python -X utf8 "$RUNNER_TEMP/gtaudit/gtaudit.py" scan . --fail-on low
       - name: Audit commit metadata
         run: python -X utf8 "$RUNNER_TEMP/gtaudit/gtaudit.py" git-meta --range HEAD --config .github/gtaudit-policy.json --lang en
+
+  release:
+    name: Publish stable GitHub release
+    if: github.ref == 'refs/tags/v0.1.0'
+    needs: [quality, browser, consumer, code-audit]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the annotated tag and approved package contents
+        env:
+          APPROVED_SHA: e40cb0703f21a8ace927e252f82bda3680b189e5
+        run: |
+          set -euo pipefail
+          test "$(git cat-file -t refs/tags/v0.1.0)" = tag
+          test "$(git rev-parse 'refs/tags/v0.1.0^{commit}')" = "$GITHUB_SHA"
+          git diff --exit-code "$APPROVED_SHA" "$GITHUB_SHA" -- composer.json src resources examples
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v0.1.0 --verify-tag --title "gouveatech/form-builder v0.1.0" --notes-file docs/RELEASE-NOTES-v0.1.0.md

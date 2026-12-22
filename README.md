@@ -11,12 +11,12 @@ returns only the fields you declared, already normalized and typed.
 - No Node.js, npm, React, Vue or Tailwind. Optional ES modules, compatible with a strict CSP.
 - Works without JavaScript: the server re-evaluates every rule and condition.
 
-Status: **0.1.0 candidate**, under independent audit. Not yet tagged or published on Packagist.
+Status: **stable v0.1.0 prepared for GitHub release**. Packagist registration is pending. After the owner registers the package, install it with:
 
 ## Installation
 
 ```bash
-composer require gouveatech/form-builder
+composer require gouveatech/form-builder:^0.1.0
 # optional integrations
 composer require gouveatech/brazilian-data   # CPF, CNPJ, CEP and Brazilian phone fields
 composer require gouveatech/money            # ValidatedData::money() returns GouveaTech\Money\Money
