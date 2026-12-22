@@ -113,19 +113,20 @@ A form in normal block flow (page, card, dialog) needs nothing: the grid takes t
 Every field accepts: `label`, `hint`, `placeholder`, `initial`, `required`, `readonly`, `disabled`,
 `sensitive`, `hideLabel`, `autocomplete`, `attributes` (an allowlist: `class`, `title`, `lang`, `dir`,
 `translate`, `hidden`, descriptive `aria-*` and `data-*` except reserved prefixes), `message(code, text)`,
-`rules(...)` (gouveatech/validator rules), `columns(1..12)` and `visibleWhen(Condition)`.
+`rules(...)` and `validatorRules(...)` (gouveatech/validator rules), `columns(1..12)` and `visibleWhen(Condition)`.
 
-`rules()` and `Form::rule()` take every kind of rule the Validator produces: rule strings (`'max:40'`,
-`'regex:/^[A-Z]+$/'`), `Rule` objects, `Rules::callback()` and the values of `Rules::regex()`, `Rules::in()`,
-`Rules::notIn()` and `Rules::dateFormat()`. Use the `Rules` values when an argument contains `|` or `,`, which a
-rule string cannot express. Any other object is refused when the field is declared. Presence is declared with
-`required()`, never with a rule.
+`rules()` keeps its Form Builder 0.1.0 signature and accepts rule strings (`'max:40'`, `'regex:/^[A-Z]+$/'`) and
+`Rule` objects, including `Rules::callback()`. Opaque values from `Rules::regex()`, `Rules::in()`,
+`Rules::notIn()` and `Rules::dateFormat()` use the additive `validatorRules()` method. `Form::rule()` accepts both
+forms. Use opaque `Rules` values when an argument contains `|` or `,`, which a rule string cannot express. Any
+other object is refused when the field or form is declared. Presence is declared with `required()`, never with a
+rule.
 
 ```php
 use GouveaTech\Validator\Rules;
 
-Field::text('sku')->rules('max:20', Rules::regex('/^(AB|CD)-[0-9]{4}$/'))->message('regex', 'Use AB-0000 or CD-0000.');
-Field::hidden('plano')->rules(Rules::in(['basico', 'pro, anual']));
+Field::text('sku')->rules('max:20')->validatorRules(Rules::regex('/^(AB|CD)-[0-9]{4}$/'))->message('regex', 'Use AB-0000 or CD-0000.');
+Field::hidden('plano')->validatorRules(Rules::in(['basico', 'pro, anual']));
 ```
 
 Normalized values:

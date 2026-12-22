@@ -91,7 +91,8 @@ run under `script-src 'self'`.
 `FieldInterface` (custom fields), `FieldRendererInterface` + `FieldRendererRegistry` (custom markup),
 `TextResolverInterface` (translations), `FieldAccessInterface` (authorization per field),
 `FieldTypeRegistry` (types available to configuration), `FileType::custom()` (upload signatures),
-`Form::validateWith()` (cross-field rules) and, in `rules()` / `Form::rule()`, every rule the Validator produces:
-rule strings, `Rule` objects, `Rules::callback()` and the opaque values of `Rules::regex/in/notIn/dateFormat`.
-Those opaque values are recognised through the Validator's public API (a one-field `Schema::make()` at definition
-time), never through its internal classes; any other object is an `InvalidDefinitionException`.
+`Form::validateWith()` (cross-field rules) and Validator rules: `rules()` keeps the 0.1.0 `string|Rule` contract for
+custom-field compatibility, while `validatorRules()` accepts the opaque values of `Rules::regex/in/notIn/dateFormat`.
+`Form::rule()` accepts both forms. Those opaque values are recognised through the Validator's public API (a one-field
+`Schema::make()` at definition time), never through its internal classes; any other object is an
+`InvalidDefinitionException`.

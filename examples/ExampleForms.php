@@ -137,7 +137,7 @@ final class ExampleForms
             ->title('Cadastro de produto')
             ->add(
                 Field::text('nome')->label('Nome do produto')->required()->maxLength(80)->columns(8),
-                Field::text('sku')->label('SKU')->required()->rules(Rules::regex('/^[A-Z0-9-]{4,20}$/'))->message('regex', 'Use de 4 a 20 letras maiúsculas, números ou hífen.')->columns(4),
+                Field::text('sku')->label('SKU')->required()->validatorRules(Rules::regex('/^[A-Z0-9-]{4,20}$/'))->message('regex', 'Use de 4 a 20 letras maiúsculas, números ou hífen.')->columns(4),
                 Field::textarea('descricao')->label('Descrição')->maxLength(500)->withCounter()->rows(4),
                 Group::of(
                     Field::money('preco')->label('Preço de venda (R$)')->required()->columns(4),

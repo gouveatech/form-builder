@@ -139,13 +139,23 @@ abstract class AbstractField implements FieldInterface
     }
 
     /**
-     * gouveatech/validator rules for the normalized value: rule strings ("max:120"), Rule objects and the values
-     * of GouveaTech\Validator\Rules (Rules::regex(), Rules::in(), Rules::notIn(), Rules::dateFormat(),
-     * Rules::callback()). Presence is declared with required(). Any other object is refused.
+     * Rule strings ("max:120") and Rule objects, including Rules::callback(). Presence is declared with required().
+     * The parameter contract is kept compatible with Form Builder 0.1.0 custom-field overrides.
      *
-     * @param string|Rule|object ...$rules
+     * @param string|Rule ...$rules
      */
-    public function rules(string|object ...$rules): static
+    public function rules(string|Rule ...$rules): static
+    {
+        return $this->withOptions($this->options->withRules(array_values($rules)));
+    }
+
+    /**
+     * Opaque rule values returned by GouveaTech\Validator\Rules (regex, in, notIn and dateFormat).
+     * Each value is checked through the Validator's public Schema API; unrelated objects are refused.
+     *
+     * @param object ...$rules
+     */
+    public function validatorRules(object ...$rules): static
     {
         return $this->withOptions($this->options->withRules(array_values($rules)));
     }

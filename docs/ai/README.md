@@ -16,8 +16,9 @@ Use this when generating or reviewing code that uses gouveatech/form-builder.
 - Give readonly/disabled values to the processor with `ProcessOptions::withInitialData()`, and restrict
   fields per user with `FieldAccess::allowAll()->hide(...)->readOnly(...)` in both processor and renderer.
 - Use `Field::money()` / `decimal()` for amounts: values are decimal strings; never cast to float.
-- Use `Form::validateWith()` for rules across fields; `rules()` for gouveatech/validator rules (strings, `Rule`
-  objects, `Rules::regex/in/notIn/dateFormat/callback`). Prefer `Rules::regex()` when a pattern has `|` or `,`.
+- Use `Form::validateWith()` for rules across fields; `rules()` for rule strings, `Rule` objects and
+  `Rules::callback()`. Use `validatorRules()` for the opaque `Rules::regex/in/notIn/dateFormat` values; `Form::rule()`
+  accepts both forms. Prefer `Rules::regex()` when a pattern has `|` or `,`.
 - In a flex row, give `.gt-ui-form-grid` an explicit `inline-size`: it is a size container with no intrinsic width.
 - Move uploaded files yourself after a valid submission (gouveatech/storage), outside the web root.
 

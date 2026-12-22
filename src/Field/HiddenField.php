@@ -6,7 +6,7 @@ namespace GouveaTech\FormBuilder\Field;
 
 /**
  * Hidden value. It is submitted by the browser and therefore controlled by the user like any other field:
- * validate it (rules(), Rules::in()) and never use it for authorization or to carry trusted data.
+ * validate it (rules(), validatorRules(Rules::in())) and never use it for authorization or to carry trusted data.
  */
 final class HiddenField extends AbstractTextField
 {

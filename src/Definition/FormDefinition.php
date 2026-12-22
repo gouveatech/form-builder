@@ -88,7 +88,23 @@ final class FormDefinition
             if (!$field instanceof \GouveaTech\FormBuilder\Field\AbstractField) {
                 throw new InvalidDefinitionException('rule() needs a field extending AbstractField: "' . $path . '".');
             }
-            $this->fields[$path] = $field->rules(...$list);
+            /** @var list<string|Rule> $ordinaryRules */
+            $ordinaryRules = [];
+            foreach ($list as $rule) {
+                if (is_string($rule) || $rule instanceof Rule) {
+                    $ordinaryRules[] = $rule;
+                    continue;
+                }
+                if ($ordinaryRules !== []) {
+                    $field = $field->rules(...$ordinaryRules);
+                    $ordinaryRules = [];
+                }
+                $field = $field->validatorRules($rule);
+            }
+            if ($ordinaryRules !== []) {
+                $field = $field->rules(...$ordinaryRules);
+            }
+            $this->fields[$path] = $field;
         }
         $this->checkConditions();
     }

@@ -42,6 +42,9 @@ use GouveaTech\Security\Csrf\CsrfProtector;
 use GouveaTech\Security\Csrf\CsrfTokenStoreInterface;
 use GouveaTech\Ui\Ui;
 use GouveaTech\Validator\Rules;
+abstract class LegacyConsumerField extends \GouveaTech\FormBuilder\Field\AbstractField {
+    public function rules(string|\GouveaTech\Validator\Rule ...$rules): static { return parent::rules(...$rules); }
+}
 $store = new class implements CsrfTokenStoreInterface {
     private array $tokens = [];
     public function all(): array { return $this->tokens; }
@@ -53,18 +56,19 @@ $form = Form::post('cadastro')->add(Field::text('nome')->label('<b>Nome</b>')->r
 $html = (string) (new FormRenderer())->render($form, Ui::create()->scope(), null, RenderOptions::defaults()->withCsrfToken($csrf->issueToken()))->toString();
 $ok = (new FormProcessor($csrf))->process($form, Input::fromArrays('POST', [], ['_fb' => 'cadastro', '_token' => $csrf->issueToken(), 'nome' => 'Ana', 'cpf' => '529.982.247-25', 'valor' => '10.50', 'admin' => '1']));
 $forged = (new FormProcessor($csrf))->process($form, Input::fromArrays('POST', [], ['_fb' => 'cadastro', '_token' => 'x', 'nome' => 'Ana']));
-// Finding L2 (GT-FRAMEWORK-030-FIX): the Rules values of the Validator work directly in rules().
-$coded = Form::post('codigo')->add(Field::text('sku')->required()->rules(Rules::regex('/^(AB|CD)-[0-9]{4}$/'), Rules::notIn(['AB-0000'])))->build();
+// Finding L2 (GT-FRAMEWORK-030-FIX): opaque Validator values use the additive field API.
+$coded = Form::post('codigo')->add(Field::text('sku')->required()->validatorRules(Rules::regex('/^(AB|CD)-[0-9]{4}$/'), Rules::notIn(['AB-0000'])))->build();
 $codedOk = (new FormProcessor($csrf))->process($coded, Input::fromArrays('POST', [], ['_fb' => 'codigo', '_token' => $csrf->issueToken(), 'sku' => 'CD-2026']));
 $codedBad = (new FormProcessor($csrf))->process($coded, Input::fromArrays('POST', [], ['_fb' => 'codigo', '_token' => $csrf->issueToken(), 'sku' => 'AB-0000']));
 $checks = [
     'autoload from vendor' => class_exists(Form::class),
+    '0.1.0 custom-field rules override remains loadable' => class_exists(LegacyConsumerField::class, false),
     'labels escaped' => str_contains($html, '&lt;b&gt;Nome&lt;/b&gt;'),
     'no inline script or style' => preg_match('/<script|<style|\sstyle=|\son[a-z]+=/i', $html) === 0,
     'valid submission typed' => $ok->isValid() && $ok->data()->string('cpf') === '52998224725' && $ok->data()->money('valor')?->decimal() === '10.50',
     'undeclared field dropped' => !array_key_exists('admin', $ok->data()->toArray()),
     'forged token rejected' => $forged->rejection()?->httpStatus() === 403,
-    'Rules::regex and Rules::notIn validate in rules()' => $codedOk->isValid() && $codedBad->errors()->first('sku')?->code === 'not_in',
+    'Rules::regex and Rules::notIn validate in validatorRules()' => $codedOk->isValid() && $codedBad->errors()->first('sku')?->code === 'not_in',
 ];
 foreach ($checks as $name => $passed) { echo ($passed ? 'ok  ' : 'FAIL ') . $name . PHP_EOL; }
 exit(in_array(false, $checks, true) ? 1 : 0);
