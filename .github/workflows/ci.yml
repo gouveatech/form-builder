@@ -3,7 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
-    tags: ['v0.1.0']
+    tags: ['v0.1.0', 'v0.1.1']
   pull_request:
   workflow_dispatch:
 
@@ -116,7 +116,7 @@ jobs:
 
   release:
     name: Publish stable GitHub release
-    if: github.ref == 'refs/tags/v0.1.0'
+    if: github.ref == 'refs/tags/v0.1.1'
     needs: [quality, browser, consumer, code-audit]
     runs-on: ubuntu-latest
     permissions:
@@ -128,14 +128,21 @@ jobs:
           persist-credentials: false
       - name: Verify the annotated tag and approved package contents
         env:
-          APPROVED_SHA: e40cb0703f21a8ace927e252f82bda3680b189e5
+          APPROVED_SHA: 090c70afddde9c98d8b911c44f88fd79f2bd969e
         run: |
           set -euo pipefail
-          test "$(git cat-file -t refs/tags/v0.1.0)" = tag
-          tag_commit="$(git rev-parse 'refs/tags/v0.1.0^{commit}')"
+          test "$(git cat-file -t refs/tags/v0.1.1)" = tag
+          tag_commit="$(git rev-parse 'refs/tags/v0.1.1^{commit}')"
           test "$(git rev-parse HEAD)" = "$tag_commit"
-          git diff --exit-code "$APPROVED_SHA" "$tag_commit" -- composer.json src resources examples
-      - name: Publish GitHub Release
+          git diff --exit-code "$APPROVED_SHA" "$tag_commit" -- composer.json composer.lock src resources examples tests scripts
+      - name: Publish GitHub Release with the repository token
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create v0.1.0 --verify-tag --title "gouveatech/form-builder v0.1.0" --notes-file docs/RELEASE-NOTES-v0.1.0.md
+        run: |
+          set -euo pipefail
+          if gh release view v0.1.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release v0.1.1 already exists; refusing to replace it.' >&2
+            exit 1
+          fi
+          gh release create v0.1.1 --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title 'gouveatech/form-builder v0.1.1' --notes-file docs/RELEASE-NOTES-v0.1.1.md
