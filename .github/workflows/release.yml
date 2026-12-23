@@ -55,7 +55,7 @@ jobs:
           git archive --format=zip --prefix='gouveatech-form-builder-v0.1.1/' --output="$archive" '${{ steps.verify.outputs.release_sha }}'
           sha256sum "$archive" > "$archive.sha256"
 
-      - name: Publish release assets with the repository token
+      - name: Publish the release once with the repository token
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -64,8 +64,8 @@ jobs:
           archive='gouveatech-form-builder-v0.1.1.zip'
           checksum="$archive.sha256"
           if gh release view v0.1.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo 'Release v0.1.1 already exists; refusing to replace it.' >&2
-            exit 1
+            echo 'Release v0.1.1 already exists; leaving it unchanged.'
+            exit 0
           fi
           gh release create v0.1.1 "$archive" "$checksum" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title 'gouveatech/form-builder v0.1.1' --notes-file release-notes.md
