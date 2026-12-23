@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   assets:
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'v0.1.1' && github.event.workflow_run.head_repository.full_name == github.repository }}
+    if: ${{ github.event.workflow_run.conclusion == 'success' && ((github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'v0.1.1') || (github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.head_branch == 'main')) && github.event.workflow_run.head_repository.full_name == github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -19,31 +19,34 @@ jobs:
       - name: Check out the commit that passed CI
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: v0.1.1
           fetch-depth: 0
           persist-credentials: false
 
       - name: Verify the annotated release tag and approved package contents
+        id: verify
         env:
           APPROVED_SHA: 090c70afddde9c98d8b911c44f88fd79f2bd969e
-          RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+          EXPECTED_RELEASE_SHA: 6cc6d39eaaf43b71720a9ae1d4b8044a6e931364
         shell: bash
         run: |
           set -euo pipefail
           release_tag='v0.1.1'
-          git fetch origin "refs/tags/${release_tag}:refs/tags/${release_tag}"
-          test "$(git cat-file -t "refs/tags/${release_tag}")" = tag
-          tag_commit="$(git rev-parse "${release_tag}^{commit}")"
-          test "$tag_commit" = "$RELEASE_SHA"
-          test "$(git rev-parse HEAD)" = "$RELEASE_SHA"
+          tag_ref='refs/verification/v0.1.1'
+          git fetch origin "refs/tags/${release_tag}:${tag_ref}"
+          test "$(git cat-file -t "$tag_ref")" = tag
+          tag_commit="$(git rev-parse "${tag_ref}^{commit}")"
+          test "$tag_commit" = "$EXPECTED_RELEASE_SHA"
+          test "$(git rev-parse HEAD)" = "$tag_commit"
           git diff --exit-code "$APPROVED_SHA" "$tag_commit" -- composer.json composer.lock src resources examples tests scripts
+          echo "release_sha=$tag_commit" >> "$GITHUB_OUTPUT"
 
       - name: Build the release archive and SHA-256 checksum
         shell: bash
         run: |
           set -euo pipefail
           archive='gouveatech-form-builder-v0.1.1.zip'
-          git archive --format=zip --prefix='gouveatech-form-builder-v0.1.1/' --output="$archive" v0.1.1
+          git archive --format=zip --prefix='gouveatech-form-builder-v0.1.1/' --output="$archive" '${{ steps.verify.outputs.release_sha }}'
           sha256sum "$archive" > "$archive.sha256"
 
       - name: Publish release assets with the repository token

@@ -6,6 +6,11 @@ on:
     tags: ['v0.1.0', 'v0.1.1']
   pull_request:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Optional immutable release tag to re-homologate
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -23,6 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && inputs.release_tag || github.sha }}
           persist-credentials: false
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
@@ -49,6 +55,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && inputs.release_tag || github.sha }}
           persist-credentials: false
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
@@ -81,6 +88,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && inputs.release_tag || github.sha }}
           persist-credentials: false
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
@@ -101,6 +109,7 @@ jobs:
       - name: Check out repository history
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && inputs.release_tag || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Set up Python
@@ -116,7 +125,7 @@ jobs:
 
   release:
     name: Publish stable GitHub release
-    if: github.ref == 'refs/tags/v0.1.1'
+    if: ${{ github.ref == 'refs/tags/v0.1.1' || (github.event_name == 'workflow_dispatch' && inputs.release_tag == 'v0.1.1') }}
     needs: [quality, browser, consumer, code-audit]
     runs-on: ubuntu-latest
     permissions:
@@ -124,6 +133,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && inputs.release_tag || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Verify the annotated tag and approved package contents
@@ -131,8 +141,10 @@ jobs:
           APPROVED_SHA: 090c70afddde9c98d8b911c44f88fd79f2bd969e
         run: |
           set -euo pipefail
-          test "$(git cat-file -t refs/tags/v0.1.1)" = tag
-          tag_commit="$(git rev-parse 'refs/tags/v0.1.1^{commit}')"
+          tag_ref='refs/verification/v0.1.1'
+          git fetch origin "refs/tags/v0.1.1:${tag_ref}"
+          test "$(git cat-file -t "$tag_ref")" = tag
+          tag_commit="$(git rev-parse "${tag_ref}^{commit}")"
           test "$(git rev-parse HEAD)" = "$tag_commit"
           git diff --exit-code "$APPROVED_SHA" "$tag_commit" -- composer.json composer.lock src resources examples tests scripts
       - name: Publish GitHub Release with the repository token
