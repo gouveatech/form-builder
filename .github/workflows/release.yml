@@ -1,4 +1,4 @@
-name: Release assets
+name: Stable release
 
 on:
   workflow_run:
@@ -9,17 +9,19 @@ permissions:
   contents: read
 
 jobs:
-  assets:
-    if: ${{ github.event.workflow_run.conclusion == 'success' && ((github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'v0.1.1') || (github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.head_branch == 'main')) && github.event.workflow_run.head_repository.full_name == github.repository }}
+  publish:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
+    outputs:
+      release_sha: ${{ steps.verify.outputs.release_sha }}
     steps:
       - name: Check out the commit that passed CI
         uses: actions/checkout@v4
         with:
-          ref: v0.1.1
+          ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -28,6 +30,7 @@ jobs:
         env:
           APPROVED_SHA: 090c70afddde9c98d8b911c44f88fd79f2bd969e
           EXPECTED_RELEASE_SHA: 6cc6d39eaaf43b71720a9ae1d4b8044a6e931364
+          CI_SHA: ${{ github.event.workflow_run.head_sha }}
         shell: bash
         run: |
           set -euo pipefail
@@ -37,8 +40,11 @@ jobs:
           test "$(git cat-file -t "$tag_ref")" = tag
           tag_commit="$(git rev-parse "${tag_ref}^{commit}")"
           test "$tag_commit" = "$EXPECTED_RELEASE_SHA"
-          test "$(git rev-parse HEAD)" = "$tag_commit"
+          test "$(git rev-parse HEAD)" = "$CI_SHA"
+          git merge-base --is-ancestor "$tag_commit" "$CI_SHA"
           git diff --exit-code "$APPROVED_SHA" "$tag_commit" -- composer.json composer.lock src resources examples tests scripts
+          git diff --exit-code "$tag_commit" "$CI_SHA" -- composer.json composer.lock src resources examples tests scripts
+          git show "${tag_commit}:docs/RELEASE-NOTES-v0.1.1.md" > release-notes.md
           echo "release_sha=$tag_commit" >> "$GITHUB_OUTPUT"
 
       - name: Build the release archive and SHA-256 checksum
@@ -57,17 +63,9 @@ jobs:
           set -euo pipefail
           archive='gouveatech-form-builder-v0.1.1.zip'
           checksum="$archive.sha256"
-          assets="$(gh release view v0.1.1 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
-          has_archive=false
-          has_checksum=false
-          if grep -Fxq "$archive" <<< "$assets"; then has_archive=true; fi
-          if grep -Fxq "$checksum" <<< "$assets"; then has_checksum=true; fi
-          if [[ "$has_archive" == true && "$has_checksum" == true ]]; then
-            echo 'Release archive and checksum already exist; leaving them unchanged.'
-            exit 0
-          fi
-          if [[ -n "$assets" ]]; then
-            echo 'Unexpected or partial release assets exist; refusing to replace them.' >&2
+          if gh release view v0.1.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release v0.1.1 already exists; refusing to replace it.' >&2
             exit 1
           fi
-          gh release upload v0.1.1 "$archive" "$checksum" --repo "$GITHUB_REPOSITORY"
+          gh release create v0.1.1 "$archive" "$checksum" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title 'gouveatech/form-builder v0.1.1' --notes-file release-notes.md
