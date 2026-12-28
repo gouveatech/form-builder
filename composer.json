@@ -2,7 +2,7 @@
   "name": "gouveatech/form-builder",
   "description": "Declarative, server-validated, accessible PHP forms on the GouveaTech UI components, with CSRF, upload checks and strict-CSP progressive enhancement.",
   "type": "library",
-  "license": "MIT",
+  "license": "(MIT AND LicenseRef-GouveaTech-Source-Available-1.0)",
   "keywords": ["forms", "form-builder", "validation", "csrf", "accessibility", "server-side-rendering", "csp", "brazil"],
   "homepage": "https://github.com/gouveatech/form-builder",
   "authors": [
@@ -15,9 +15,9 @@
   },
   "require": {
     "php": ">=8.1 <8.6",
-    "gouveatech/security": "^0.1.0",
-    "gouveatech/ui": "^0.1.1",
-    "gouveatech/validator": "^0.1.0"
+    "gouveatech/security": "^0.1.0 || ^0.2.0",
+    "gouveatech/ui": "^0.1.1 || ^0.2.0",
+    "gouveatech/validator": "^0.1.0 || ^0.2.1"
   },
   "require-dev": {
     "ext-dom": "*",

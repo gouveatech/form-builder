@@ -6,8 +6,8 @@ validates every submission on the server with [gouveatech/validator](https://git
 protects it with the CSRF protector of [gouveatech/security](https://github.com/gouveatech/security), and
 returns only the fields you declared, already normalized and typed.
 
-- PHP `>=8.1 <8.6`, MIT, PSR-4 (`GouveaTech\FormBuilder\`).
-- Required: `gouveatech/ui ^0.1.1`, `gouveatech/validator ^0.1`, `gouveatech/security ^0.1`.
+- PHP `>=8.1 <8.6`, source-available ([LICENSE](LICENSE)), PSR-4 (`GouveaTech\FormBuilder\`).
+- Required: `gouveatech/ui ^0.1.1 || ^0.2.0`, `gouveatech/validator ^0.1.0 || ^0.2.1`, `gouveatech/security ^0.1.0 || ^0.2.0`.
 - No Node.js, npm, React, Vue or Tailwind. Optional ES modules, compatible with a strict CSP.
 - Works without JavaScript: the server re-evaluates every rule and condition.
 
@@ -17,7 +17,7 @@ Published on [Packagist](https://packagist.org/packages/gouveatech/form-builder)
 ## Installation
 
 ```bash
-composer require gouveatech/form-builder:^0.1.1
+composer require gouveatech/form-builder:^0.2
 # optional integrations
 composer require gouveatech/brazilian-data   # CPF, CNPJ, CEP and Brazilian phone fields
 composer require gouveatech/money            # ValidatedData::money() returns GouveaTech\Money\Money
@@ -258,4 +258,8 @@ with a strict Content-Security-Policy.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Starting with `v0.2.0`, this package is source-available under the MIT License, Commons Clause 1.0 and
+GouveaTech Commercial Integration and Attribution Addendum 1.0. It permits free use, modification and
+integration into commercial software and SaaS, and restricts selling or hosting the package itself or a
+substantially equivalent derivative. The published `v0.1.0` and `v0.1.1` releases remain under their original MIT terms. This is not an
+OSI-approved open source license. See [LICENSE](LICENSE).
